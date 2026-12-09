@@ -28,6 +28,16 @@ resource "azurerm_application_insights_standard_web_test" "application_insights_
     url                              = each.value.request.url
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "validation_rules" {
     for_each = each.value.validation_rules != null ? [each.value.validation_rules] : []
     content {
