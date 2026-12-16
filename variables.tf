@@ -113,6 +113,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_insights_standard_web_tests : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.application_insights_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_insights_standard_web_tests : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_insights_standard_web_tests : (
         v.frequency == null || (contains([300, 600, 900], v.frequency))
       )
     ])
@@ -124,7 +140,7 @@ EOT
         v.request.http_verb == null || (contains(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"], v.request.http_verb))
       )
     ])
-    error_message = "must be one of: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS"
+    error_message = "must be one of: \"GET\", \"POST\", \"PUT\", \"PATCH\", \"DELETE\", \"HEAD\", \"OPTIONS\""
   }
   validation {
     condition = alltrue([
@@ -182,6 +198,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
